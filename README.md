@@ -2,6 +2,18 @@
 
 RecoverScope is a **non-custodial investigation SaaS** for analyzing mistaken-chain and other difficult crypto transfers. It provides evidence and next-step guidance, not a promise that assets can be recovered. It never asks for seed phrases/private keys and never transfers customer funds.
 
+## Organic Growth Engine (v1.1)
+
+- Ten search-friendly educational guide pages at `/guides/<slug>`, with page-specific titles, descriptions, canonical URLs and Article structured data.
+- Generated `/sitemap.xml` and `/robots.txt` for search engine discovery.
+- UTM/referral-aware, privacy-minimized event analytics (`page_view`, `scan_cta_click`, `signup_started`, `scan_completed`, `referral_visit`).
+- Explicit opt-in email lead capture at `/v1/marketing/subscribe`; a referral code and shareable link are returned. Unsubscribe endpoint: `POST /v1/marketing/unsubscribe/{referral_code}`.
+- Ready-to-adapt social content library at `/v1/marketing/content`.
+- Private Growth Engine workspace at `/marketing-admin`; enter `ADMIN_API_KEY` in the browser to view daily acquisition metrics, subscriber count, social drafts and SEO links. The key is not embedded in frontend assets.
+- Marketing overview API: `GET /v1/marketing/admin/overview` (requires `X-Admin-Api-Key`).
+
+**Email delivery note:** the build stores explicit opt-in subscribers but does not send email campaigns. Connect a compliant email provider, configure unsubscribe handling and test deliverability before sending marketing messages. Referral links currently attribute visits; do not advertise referral commissions or claim paid conversions are tracked until a reward and conversion-attribution workflow is implemented.
+
 ## What's included in this build
 
 - Email/password customer registration and login; PBKDF2-HMAC-SHA256 password hashing and signed, expiring bearer tokens.
@@ -12,6 +24,7 @@ RecoverScope is a **non-custodial investigation SaaS** for analyzing mistaken-ch
 - Server-generated paid report data with transaction evidence, classification, confidence, next steps and safety disclaimers.
 - Admin API key protection for indexing/backfill/status endpoints.
 - Existing multi-chain indexer, classifier and PostgreSQL migrations retained.
+- Migration `0006_growth_engine` adds marketing leads and acquisition event tables.
 
 ## Local development
 
@@ -51,6 +64,10 @@ Checkout is created server-side. On webhook receipt, the app verifies Stripe's s
 - `POST /v1/billing/webhook` — Stripe signed webhook
 - `GET /v1/reports/{case_id}` — returns report only to the owning customer after verified payment
 - `GET/POST /v1/watch-addresses` — scoped to customer
+- `GET /sitemap.xml`, `GET /robots.txt`, `GET /guides/{slug}` — SEO discovery and guides
+- `POST /v1/marketing/events`, `POST /v1/marketing/subscribe`, `GET /v1/marketing/content` — acquisition tools
+- `POST /v1/marketing/unsubscribe/{referral_code}` — opt-out
+- `GET /v1/marketing/admin/overview` — admin-only metrics
 
 Admin indexing endpoints (`POST /v1/index/run/{chain_id}`, `POST /v1/index/jobs`, `GET /v1/index/status`) require `X-Admin-Api-Key: <ADMIN_API_KEY>`.
 
@@ -64,6 +81,16 @@ Migration `0005_saas` adds:
 - `paid_reports` (report data and access linkage)
 
 Existing cases and watched addresses are left with a null owner during migration. New customer operations only return data owned by the authenticated user. Existing legacy rows should be reviewed and assigned or removed by an administrator before exposing old data.
+
+## Growth Engine setup
+
+1. Deploy the updated code and let Alembic apply `0006_growth_engine`.
+2. Visit `/marketing-admin` and enter the same `ADMIN_API_KEY` configured in Railway.
+3. Submit the website email opt-in form to verify a subscriber and referral code are recorded.
+4. Visit `/sitemap.xml` and submit that URL in Google Search Console after the domain is verified.
+5. Use UTM tags in social profile and campaign links, e.g. `?utm_source=tiktok&utm_medium=organic&utm_campaign=wrong_network_guide`.
+6. Publish social drafts manually and follow each community's promotion rules. Do not automate unsolicited DMs or mass-post repetitive content.
+7. The subscriber endpoint only records consent; it does not send emails. Connect an email provider before promising automated follow-up.
 
 ## Security / production launch checklist
 
