@@ -1,7 +1,7 @@
 import hmac, re, uuid
 from datetime import datetime, timezone
 from fastapi import Depends,FastAPI,HTTPException,Header,Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse,Response
 from sqlalchemy.orm import Session
 from web3 import Web3
 from .db import get_db
@@ -17,6 +17,11 @@ app=FastAPI(title='RecoverScope SaaS API',version='1.0.0')
 FRONTEND=__import__('pathlib').Path(__file__).resolve().parent.parent/'frontend'
 @app.get('/',include_in_schema=False)
 def landing(): return FileResponse(FRONTEND/'index.html')
+SITE_URL='https://recoverscope.com'
+@app.get('/sitemap.xml',include_in_schema=False)
+def sitemap(): return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+SITE_URL+'/</loc></url></urlset>',media_type='application/xml')
+@app.get('/robots.txt',include_in_schema=False)
+def robots(): return Response('User-agent: *\nAllow: /\nSitemap: '+SITE_URL+'/sitemap.xml\n',media_type='text/plain')
 @app.on_event('startup')
 def startup():
  from .db import SessionLocal
